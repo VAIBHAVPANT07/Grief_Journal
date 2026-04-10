@@ -1,0 +1,41 @@
+{% extends 'journal/base.html' %}
+{% block title %}Create Account — Ember{% endblock %}
+
+{% block content %}
+<div class="auth-container fade-in">
+  <h1 class="auth-title">Begin here.</h1>
+  <p class="auth-subtitle">Create a private, secure space for your writing.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label class="form-label">{{ field.label|lower }}</label>
+      <input
+        type="{{ field.field.widget.input_type }}"
+        name="{{ field.html_name }}"
+        class="form-input"
+        {% if forloop.first %}autofocus{% endif %}
+      >
+      {% if field.help_text %}
+      <div style="font-family:var(--font-mono); font-size:0.62rem; color:var(--text-dim); margin-top:0.35rem;">
+        {{ field.help_text }}
+      </div>
+      {% endif %}
+      {% for error in field.errors %}
+      <div style="font-family:var(--font-mono); font-size:0.65rem; color:var(--rose-soft); margin-top:0.3rem;">
+        {{ error }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:0.5rem;">
+      create my journal
+    </button>
+  </form>
+
+  <div class="auth-footer">
+    already have an account? <a href="{% url 'login' %}">sign in</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends 'journal/base.html' %}
+{% block title %}Dashboard — Ember{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+
+  <div class="page-header">
+    <h1 class="page-title">Good to have you back.</h1>
+    <p class="page-subtitle">{{ user.username }} &nbsp;·&nbsp; {{ entry_count }} entries</p>
+  </div>
+
+  <!-- Healing stage -->
+  {% if profile %}
+  <div class="stage-indicator fade-in">
+    <div class="stage-dot stage-{{ profile.healing_stage }}"></div>
+    <span class="stage-label">
+      stage: {{ profile.get_healing_stage_display }}
+      &nbsp;·&nbsp;
+      cognitive score {{ profile.avg_cognitive_score|floatformat:2 }}
+    </span>
+  </div>
+  {% endif %}
+
+  <!-- OLAP Insight -->
+  {% if insight %}
+  <div class="insight-banner fade-in">
+    <div class="insight-banner__label">pattern detected</div>
+    <div class="insight-banner__text">{{ insight }}</div>
+  </div>
+  {% endif %}
+
+  <!-- Stat row -->
+  <div class="stat-row fade-in">
+    <div class="stat-chip">
+      <span class="stat-chip__label">entries</span>
+      <span class="stat-chip__value">{{ entry_count }}</span>
+    </div>
+    {% if profile %}
+    <div class="stat-chip">
+      <span class="stat-chip__label">causal words / 100</span>
+      <span class="stat-chip__value">{{ profile.avg_causal_ratio|floatformat:1 }}</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-chip__label">insight words / 100</span>
+      <span class="stat-chip__value">{{ profile.avg_insight_ratio|floatformat:1 }}</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-chip__label">peak cog. score</span>
+      <span class="stat-chip__value">{{ profile.peak_cognitive_score|floatformat:2 }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Charts row -->
+  {% if entry_count > 0 %}
+  <div class="analytics-grid" style="margin-bottom:2.5rem;">
+    <div class="card">
+      <div class="chart-title">emotional valence over time</div>
+      <div class="chart-container">
+        <canvas id="valenceChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-title">average valence by day of week</div>
+      <div class="chart-container">
+        <canvas id="dayChart"></canvas>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent entries -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+    <span style="font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em; color:var(--text-muted);">recent entries</span>
+    <a href="{% url 'new_entry' %}" class="btn btn-primary" style="padding: 0.6rem 1.4rem; font-size:0.72rem;">+ write today</a>
+  </div>
+
+  {% if recent_entries %}
+    {% for entry in recent_entries %}
+    <a href="{% url 'entry_detail' entry.pk %}" class="entry-item" style="display:grid;">
+      <div class="entry-date-col">
+        {{ entry.created_at|date:"M j" }}<br>
+        {{ entry.created_at|date:"Y" }}<br>
+        <span style="color:var(--text-dim);">{{ entry.created_at|date:"g:i a" }}</span>
+      </div>
+      <div>
+        <div class="entry-excerpt">
+          {{ entry.body|truncatechars:160 }}
+        </div>
+        {% if entry.entities %}
+        <div class="entity-tags" style="margin-top:0.75rem;">
+          {% for ent in entry.entities|slice:":5" %}
+          <span class="entity-tag entity-tag--{{ ent.category }}">{{ ent.label }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div>
+        {% if entry.dominant_emotion %}
+        <span class="entry-emotion-badge emotion-{{ entry.dominant_emotion }}">{{ entry.dominant_emotion }}</span>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+
+    <div style="margin-top:2rem; text-align:center;">
+      <a href="{% url 'entry_list' %}" class="btn btn-ghost">view all entries</a>
+    </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">🕯</div>
+    <div class="empty-state__title">Your journal is waiting.</div>
+    <div class="empty-state__body">Write your first entry — even a few words can begin something.</div>
+    <a href="{% url 'new_entry' %}" class="btn btn-primary">begin writing</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const CHART_DEFAULTS = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: '#2a2720' }, ticks: { color: '#7a7260', font: { family: 'DM Mono', size: 10 } } },
+    y: { grid: { color: '#2a2720' }, ticks: { color: '#7a7260', font: { family: 'DM Mono', size: 10 } } },
+  }
+};
+
+// Valence over time
+const vSeries = {{ valence_series_json|safe }};
+if (vSeries.length > 1) {
+  const ctx = document.getElementById('valenceChart').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 200);
+  grad.addColorStop(0, 'rgba(200,146,42,0.25)');
+  grad.addColorStop(1, 'rgba(200,146,42,0)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: vSeries.map(d => d.date),
+      datasets: [{
+        data: vSeries.map(d => d.valence),
+        borderColor: '#c8922a',
+        backgroundColor: grad,
+        borderWidth: 1.5,
+        pointRadius: 3,
+        pointBackgroundColor: '#c8922a',
+        fill: true,
+        tension: 0.4,
+      }]
+    },
+    options: { ...CHART_DEFAULTS, scales: { ...CHART_DEFAULTS.scales, y: { ...CHART_DEFAULTS.scales.y, min: -1, max: 1 } } }
+  });
+}
+
+// Day of week chart
+const dayData = {{ day_data_json|safe }};
+if (dayData.length > 0) {
+  const ctx2 = document.getElementById('dayChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: dayData.map(d => d.day.slice(0,3)),
+      datasets: [{
+        data: dayData.map(d => d.avg_valence),
+        backgroundColor: dayData.map(d => d.avg_valence >= 0 ? 'rgba(107,138,107,0.5)' : 'rgba(158,107,107,0.5)'),
+        borderColor:     dayData.map(d => d.avg_valence >= 0 ? '#6b8a6b' : '#9e6b6b'),
+        borderWidth: 1,
+        borderRadius: 3,
+      }]
+    },
+    options: { ...CHART_DEFAULTS, scales: { ...CHART_DEFAULTS.scales, y: { ...CHART_DEFAULTS.scales.y, min: -1, max: 1 } } }
+  });
+}
+</script>
+{% endblock %}

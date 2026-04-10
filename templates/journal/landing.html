@@ -1,0 +1,28 @@
+{% extends 'journal/base.html' %}
+{% block title %}Ember — A Journal for Grief{% endblock %}
+
+{% block content %}
+<div class="landing">
+  <div class="landing-glow"></div>
+
+  <h1 class="landing-title">
+    A place to<br><span>grieve</span>, gently.
+  </h1>
+
+  <p class="landing-subtitle">
+    Ember is a private journal that listens — not by responding,
+    but by reflecting back the patterns in your own words over time.
+  </p>
+
+  <div class="landing-actions">
+    <a href="{% url 'register' %}" class="btn btn-primary">begin writing</a>
+    <a href="{% url 'login' %}" class="btn btn-ghost">sign in</a>
+  </div>
+
+  <div style="position:absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); text-align:center;">
+    <p style="font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; color: var(--text-dim); line-height: 2.2;">
+      based on Pennebaker (1997) · Calvo et al. (2017) · post-traumatic growth research
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'journal/base.html' %}
+{% block title %}Write — Ember{% endblock %}
+
+{% block content %}
+<div class="write-container">
+
+  <div class="write-date">
+    {{ "now"|date:"l, F j, Y" }}
+  </div>
+
+  <p class="write-prompt" id="prompt-text">
+    There is no right way to begin. Write whatever is here.
+  </p>
+
+  <form method="post" id="journal-form">
+    {% csrf_token %}
+    <textarea
+      name="body"
+      class="journal-textarea"
+      id="journal-body"
+      placeholder="Start anywhere…"
+      autofocus
+      spellcheck="true"
+    ></textarea>
+
+    <hr class="write-divider">
+
+    <div class="write-footer">
+      <span class="word-counter" id="word-count">0 words</span>
+      <div style="display:flex; gap:1rem; align-items:center;">
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost">discard</a>
+        <button type="submit" class="btn btn-primary" id="save-btn" disabled>save entry</button>
+      </div>
+    </div>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const prompts = [
+  "There is no right way to begin. Write whatever is here.",
+  "What are you carrying today?",
+  "What do you wish you could say out loud?",
+  "What memory keeps returning to you?",
+  "What does the quiet feel like right now?",
+  "What would you want them to know?",
+  "What are you afraid to write? Begin there.",
+  "Describe today in weather.",
+];
+
+document.getElementById('prompt-text').textContent =
+  prompts[Math.floor(Math.random() * prompts.length)];
+
+const textarea = document.getElementById('journal-body');
+const counter  = document.getElementById('word-count');
+const saveBtn  = document.getElementById('save-btn');
+
+textarea.addEventListener('input', () => {
+  const words = textarea.value.trim().split(/\s+/).filter(Boolean).length;
+  counter.textContent = words === 1 ? '1 word' : `${words} words`;
+  saveBtn.disabled = words < 3;
+});
+
+// Subtle auto-resize
+textarea.addEventListener('input', () => {
+  textarea.style.height = 'auto';
+  textarea.style.height = Math.max(textarea.scrollHeight, window.innerHeight * 0.5) + 'px';
+});
+</script>
+{% endblock %}

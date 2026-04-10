@@ -1,0 +1,43 @@
+{% extends 'journal/base.html' %}
+{% block title %}Entries — Ember{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-bottom:5rem;">
+  <div class="page-header">
+    <h1 class="page-title">All entries</h1>
+    <p class="page-subtitle">{{ entries.count }} total</p>
+  </div>
+
+  {% if entries %}
+    {% for entry in entries %}
+    <a href="{% url 'entry_detail' entry.pk %}" class="entry-item" style="display:grid; text-decoration:none; color:inherit;">
+      <div class="entry-date-col">
+        {{ entry.created_at|date:"M j" }}<br>
+        {{ entry.created_at|date:"Y" }}
+      </div>
+      <div>
+        <div class="entry-excerpt">{{ entry.body|truncatechars:180 }}</div>
+        <div style="margin-top:0.5rem; font-family:var(--font-mono); font-size:0.62rem; color:var(--text-dim);">
+          {{ entry.word_count }} words
+          {% if entry.cognitive_processing_score %}
+          · cog {{ entry.cognitive_processing_score }}
+          {% endif %}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        {% if entry.dominant_emotion %}
+        <span class="entry-emotion-badge emotion-{{ entry.dominant_emotion }}">{{ entry.dominant_emotion }}</span>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">🕯</div>
+    <div class="empty-state__title">Nothing here yet.</div>
+    <div class="empty-state__body">Your first entry is always the hardest to start.</div>
+    <a href="{% url 'new_entry' %}" class="btn btn-primary">write your first entry</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

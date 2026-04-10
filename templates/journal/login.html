@@ -1,0 +1,35 @@
+{% extends 'journal/base.html' %}
+{% block title %}Sign In — Ember{% endblock %}
+
+{% block content %}
+<div class="auth-container fade-in">
+  <div class="landing-glow" style="width:400px; height:400px; top:30%;"></div>
+
+  <h1 class="auth-title">Welcome back.</h1>
+  <p class="auth-subtitle">Your entries are waiting.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">username</label>
+      <input type="text" name="username" class="form-input" autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">password</label>
+      <input type="password" name="password" class="form-input">
+    </div>
+    {% if form.errors %}
+    <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--rose-soft); margin-bottom:1rem;">
+      Those credentials don't match what we have.
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:0.5rem;">
+      enter
+    </button>
+  </form>
+
+  <div class="auth-footer">
+    new here? <a href="{% url 'register' %}">create an account</a>
+  </div>
+</div>
+{% endblock %}

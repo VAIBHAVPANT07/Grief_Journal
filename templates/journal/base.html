@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Ember — Grief Journal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Crimson+Pro:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="grain-overlay"></div>
+
+{% if user.is_authenticated %}
+<nav class="nav">
+  <a href="{% url 'dashboard' %}" class="nav-brand">ember</a>
+  <div class="nav-links">
+    <a href="{% url 'new_entry' %}" class="nav-link">write</a>
+    <a href="{% url 'entry_list' %}" class="nav-link">entries</a>
+    <a href="{% url 'analytics' %}" class="nav-link">patterns</a>
+    <a href="{% url 'graph' %}" class="nav-link">connections</a>
+    <a href="{% url 'logout' %}" class="nav-link nav-link--muted">leave</a>
+  </div>
+</nav>
+{% endif %}
+
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<script src="/static/js/main.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
